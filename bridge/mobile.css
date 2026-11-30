@@ -7,7 +7,7 @@ main { padding: .25rem .75rem .4rem; }
 .header-controls { gap: .2rem; }
 .header-controls button { min-height: 34px; padding: .25rem .4rem; font-size: .78rem; }
 #back { min-width: 30px; font-size: 1.35rem; }
-.score-strip { min-height: 44px; margin: .2rem 0 .3rem; border-top: 0; }
+.score-strip { min-height: 44px; margin: .2rem 0 .3rem; }
 .trick-counts { gap: .7rem; }
 .trick-counts > div { gap: .2rem; }
 .trick-counts span { font-size: .75rem; }
@@ -17,11 +17,15 @@ main { padding: .25rem .75rem .4rem; }
 .table { grid-template-columns: minmax(65px, 1fr) minmax(0, 2fr) minmax(65px, 1fr); grid-template-rows: minmax(150px, 28%) minmax(0, 1fr) minmax(150px, 28%); height: 100%; padding: .35rem; }
 #game[data-phase="play"]:has(.hand.west.dummy) .table { grid-template-columns: minmax(125px, 40%) minmax(0, 1fr) 65px; }
 #game[data-phase="play"]:has(.hand.east.dummy) .table { grid-template-columns: 65px minmax(0, 1fr) minmax(125px, 40%); }
+#game[data-local-seat="N"][data-phase="play"]:has(.hand.west.dummy) .table { grid-template-columns: 65px minmax(0, 1fr) minmax(125px, 40%); }
+#game[data-local-seat="N"][data-phase="play"]:has(.hand.east.dummy) .table { grid-template-columns: minmax(125px, 40%) minmax(0, 1fr) 65px; }
 #game[data-phase="done"] .table { grid-template-columns: minmax(100px, 34%) minmax(0, 1fr) minmax(100px, 34%); }
 .hand.north, .hand.south { width: 100%; }
 .hand-title { font-size: .82rem; padding: .2rem .45rem; min-width: 65px; }
 .hand.north .hand-title { top: 90px; }
 .hand.south .hand-title { bottom: 86px; }
+#game[data-local-seat="N"] .hand.north .hand-title { top: auto; bottom: 86px; }
+#game[data-local-seat="N"] .hand.south .hand-title { top: 90px; bottom: auto; }
 .hand.north.dummy .hand-title { top: auto; bottom: 0; }
 .hand.south.dummy .hand-title { top: 0; bottom: auto; }
 .cards { min-height: 80px; }
@@ -38,8 +42,12 @@ main { padding: .25rem .75rem .4rem; }
 .dummy .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 320px); gap: 3px; margin: auto; }
 .hand.north.dummy .cards { bottom: 24px; }
 .hand.south.dummy .cards { top: 24px; }
+#game[data-local-seat="N"] .hand.north.dummy .cards { top: 24px; bottom: 12px; }
+#game[data-local-seat="N"] .hand.south.dummy .cards { top: 0; bottom: 24px; }
 .dummy .suit-stack { display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
 .hand.north.dummy .suit-stack { justify-content: flex-end; }
+#game[data-local-seat="N"] .hand.north.dummy .suit-stack { justify-content: flex-start; }
+#game[data-local-seat="N"] .hand.south.dummy .suit-stack { justify-content: flex-end; }
 .dummy .card { position: relative; left: auto; min-width: 0; min-height: 0; width: 100%; height: clamp(17px, 2.4vh, 23px); flex: 0 0 clamp(17px, 2.4vh, 23px); margin: 0; padding: 0 3px; flex-direction: row; align-items: center; gap: 2px; transform: none; }
 .dummy .card-rank { font-size: clamp(.8rem, 2.1vh, 1rem); }
 .dummy .card-suit { font-size: .8rem; }

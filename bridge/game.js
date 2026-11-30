@@ -9,10 +9,12 @@
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const room = params.get('room');
+  const hostRoom = params.get('host');
   let mode = room ? 'guest' : 'lobby';
   let peer = null, connection = null, game = null, view = null;
   let generation = 0, pending = false, boardNumber = 0, hostId = null, reconnectTimer = null, selectedLevel = null;
   const HOST_KEY = 'bridge-host-v1';
+  const hostKey = id => `bridge-host-v2:${id}`;
   const guestKey = id => `bridge-guest-v1:${id}`;
   function stored(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
   function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Private browsing may disable storage. */ } }
@@ -237,7 +239,7 @@
   }
   function sync() {
     if (!game) return;
-    if (mode === 'host' && hostId) save(HOST_KEY, {roomId:hostId, game});
+    if (mode === 'host' && hostId) save(hostKey(hostId), {game});
     view = projected(game, 'S');
     render();
     if (connection?.open) connection.send({type:'state', game:projected(game, 'N'), pending});
@@ -349,11 +351,12 @@
   function render() {
     const g = view; if (!g) return;
     showGame();
+    const localSeat = mode === 'guest' ? 'N' : 'S';
     $('game').setAttribute('data-phase', g.phase);
+    $('game').setAttribute('data-local-seat', localSeat);
     $('compact-result').textContent = g.result || '';
     $('compact-result').hidden = g.phase !== 'done';
     $('chat-panel').hidden = mode === 'solo';
-    const localSeat = mode === 'guest' ? 'N' : 'S';
     $('contract-label').textContent = g.contract ? `${bidText(g.contract)}${g.contract.doubled === 2 ? ' X' : g.contract.doubled === 4 ? ' XX' : ''} by ${g.declarer}` : 'Auction';
     $('ns-tricks').textContent = g.tricks[0];
     $('ew-tricks').textContent = g.tricks[1];
@@ -434,9 +437,15 @@
       if (peer !== currentPeer || mode !== 'host') return;
       hostId = id;
       if (validGame(restoredGame)) { game = restoredGame; game.chat ||= []; boardNumber = game.board; generation++; }
-      save(HOST_KEY, {roomId:id, game});
-      const url = new URL(location.href); url.searchParams.set('room', id);
-      $('invite-link').value = url.href; $('invite').hidden = false;
+      save(hostKey(id), {game});
+      const hostUrl = new URL(location.href);
+      hostUrl.search = '';
+      hostUrl.searchParams.set('host', id);
+      history[savedId ? 'replaceState' : 'pushState'](null, '', hostUrl);
+      const inviteUrl = new URL(hostUrl);
+      inviteUrl.searchParams.delete('host');
+      inviteUrl.searchParams.set('room', id);
+      $('invite-link').value = inviteUrl.href; $('invite').hidden = false;
       $('connection-status').textContent = 'Waiting for your partner to join…';
       if (game?.phase === 'play' && game.trick.length === 4) completeTrick();
       else if (game) sync();
@@ -474,22 +483,23 @@
     $('game').hidden = true; $('lobby').hidden = false; $('invite').hidden = true; $('header-controls').hidden = true;
     $('create').disabled = false; $('create').hidden = false;
     $('solo').disabled = false; $('solo').hidden = false;
-    $('resume').hidden = !(room || stored(HOST_KEY)?.roomId);
     $('lobby').querySelector('h1').textContent = 'Bridge';
+    history.pushState(null, '', location.pathname);
     setError('lobby-error',''); setError('game-error','');
   }
   $('create').onclick = () => createTable();
   $('solo').onclick = () => { mode='solo'; game=null; boardNumber=0; generation++; newBoard(); };
-  $('resume').onclick = () => { if (room) joinTable(room); else { const previous=stored(HOST_KEY); if (previous?.roomId) createTable(previous.roomId, previous.game); } };
   $('back').onclick = showLobby;
   $('chat-form').onsubmit = event => { event.preventDefault(); const input=$('chat-input'); const message=input.value.trim(); if (message) { act({type:'chat',text:message}); input.value=''; } };
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('invite-link').value); $('copy').textContent='Copied'; } catch { $('invite-link').select(); document.execCommand('copy'); $('copy').textContent='Copied'; } };
   $('new-deal').onclick = () => act({type:'new'});
+  window.addEventListener?.('popstate', () => location.reload());
   document.querySelectorAll('[data-call]').forEach(button => button.onclick = () => act({type:'call', call:{type:button.dataset.call}}));
   window.addEventListener?.('resize', () => { if (view) render(); });
   if (room) joinTable(room);
-  else {
-    const previous = stored(HOST_KEY);
-    if (previous?.roomId && typeof previous.roomId === 'string') createTable(previous.roomId, previous.game);
+  else if (hostRoom) {
+    const previous = stored(hostKey(hostRoom)) || (stored(HOST_KEY)?.roomId === hostRoom ? {game:stored(HOST_KEY).game} : null);
+    if (previous && (previous.game == null || validGame(previous.game))) createTable(hostRoom, previous.game);
+    else { history.replaceState(null, '', location.pathname); setError('lobby-error','This table is not saved in this browser.'); }
   }
 })();
