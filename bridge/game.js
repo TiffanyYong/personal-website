@@ -13,6 +13,8 @@
   let mode = room ? 'guest' : 'lobby';
   let peer = null, connection = null, game = null, view = null;
   let generation = 0, pending = false, boardNumber = 0, hostId = null, reconnectTimer = null, selectedLevel = null;
+  let superseded = false;
+  const replacedPeers = new Set();
   const HOST_KEY = 'bridge-host-v1';
   const hostKey = id => `bridge-host-v2:${id}`;
   const guestKey = id => `bridge-guest-v1:${id}`;
@@ -398,21 +400,44 @@
     if (message.type === 'play' && game.phase === 'play' && controller(game, game.turn) === source) makePlay(message.card);
     if (message.type === 'new' && (source === 'S' || source === 'N')) newBoard();
   }
-  function wireConnection(conn) {
-    if (connection?.open && connection !== conn) { conn.close(); return; }
+  function activateConnection(conn) {
+    const previous = connection;
     connection = conn;
-    conn.on('open', () => { if (connection !== conn) return; setError('lobby-error',''); setError('game-error',''); if (mode === 'host') { $('connection-status').textContent='Partner connected.'; if (game) sync(); else newBoard(); } else { $('connection-status').textContent='Connected.'; } });
+    if (previous && previous !== conn) {
+      const anotherGuest = mode === 'host' && previous.peer && conn.peer && previous.peer !== conn.peer;
+      if (anotherGuest) replacedPeers.add(previous.peer);
+      if (anotherGuest && previous.open) {
+        try { previous.send({type:'replaced'}); } catch { /* The older channel may already be stale. */ }
+        setTimeout(() => previous.close(), 200);
+      } else previous.close();
+    }
+  }
+  function wireConnection(conn) {
+    if (mode === 'host' && conn.peer && replacedPeers.has(conn.peer)) {
+      const reject = () => { try { conn.send({type:'replaced'}); } catch { /* The channel may have closed. */ } setTimeout(() => conn.close(), 200); };
+      if (conn.open) reject(); else conn.on('open', reject);
+      return;
+    }
+    if (mode !== 'host' || !connection?.open) activateConnection(conn);
+    conn.on('open', () => { if (mode === 'host' && connection !== conn) activateConnection(conn); if (connection !== conn) return; setError('lobby-error',''); setError('game-error',''); if (mode === 'host') { $('connection-status').textContent='Partner connected.'; if (game) sync(); else newBoard(); } else { $('connection-status').textContent='Connected.'; } });
     conn.on('data', data => {
       if (connection !== conn) return;
       if (!data || typeof data !== 'object') return;
-      if (mode === 'guest') { if (data.type === 'state' && validGame(data.game)) { view = data.game; pending = data.pending; save(guestKey(room), view); setError('game-error',''); render(); } }
+      if (mode === 'guest') {
+        if (data.type === 'replaced') {
+          superseded = true;
+          setError(view ? 'game-error' : 'lobby-error','This seat is open in another tab or device.');
+          connection = null;
+          conn.close();
+        } else if (data.type === 'state' && validGame(data.game)) { view = data.game; pending = data.pending; save(guestKey(room), view); setError('game-error',''); render(); }
+      }
       else if (mode === 'host' && ['call','play','new','chat'].includes(data.type)) act({...data, from:'N'});
     });
-    conn.on('close', () => { if (connection !== conn) return; connection = null; if (mode === 'host') { $('connection-status').textContent='Partner disconnected. Waiting for them to reconnect…'; setError('game-error','Partner offline. Waiting…'); } else { setError(view ? 'game-error' : 'lobby-error','Reconnecting…'); render(); scheduleGuestReconnect(); } });
+    conn.on('close', () => { if (connection !== conn) return; connection = null; if (mode === 'host') { $('connection-status').textContent='Partner disconnected. Waiting for them to reconnect…'; setError('game-error','Partner offline. Waiting…'); } else if (!superseded) { setError(view ? 'game-error' : 'lobby-error','Reconnecting…'); render(); scheduleGuestReconnect(); } });
     conn.on('error', () => { if (connection !== conn) return; setError(view ? 'game-error' : 'lobby-error','Reconnecting…'); if (mode === 'guest') { connection = null; conn.close(); scheduleGuestReconnect(); } });
   }
   function scheduleGuestReconnect() {
-    if (mode !== 'guest' || reconnectTimer || connection?.open) return;
+    if (mode !== 'guest' || superseded || reconnectTimer || connection?.open) return;
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null;
       if (connection?.open) return;
@@ -421,7 +446,7 @@
     }, 2000);
   }
   function connectGuest() {
-    if (!peer?.open || connection?.open) return;
+    if (superseded || !peer?.open || connection?.open) return;
     const conn = peer.connect(room, {reliable:true});
     wireConnection(conn);
     setTimeout(() => { if (connection === conn && !conn.open) { connection = null; conn.close(); scheduleGuestReconnect(); } }, 10000);
@@ -429,6 +454,7 @@
   function createTable(savedId = null, restoredGame = null) {
     if (!window.Peer) { setError('lobby-error','Connection library did not load. Check your internet connection and retry.'); return; }
     mode = 'host';
+    replacedPeers.clear();
     game = null; view = null; boardNumber = 0; hostId = null; generation++;
     $('create').disabled = true; $('solo').disabled = true;
     peer = savedId ? new Peer(savedId) : new Peer();
@@ -464,6 +490,7 @@
   function joinTable(id) {
     if (!window.Peer) { setError('lobby-error','Connection library did not load. Check your internet connection and reload.'); return; }
     mode = 'guest';
+    superseded = false;
     $('create').hidden=true; $('solo').hidden=true;
     $('lobby').querySelector('h1').textContent='Joining your partner…';
     const previous = stored(guestKey(id));
@@ -471,8 +498,8 @@
     peer = new Peer();
     const currentPeer = peer;
     peer.on('open', connectGuest);
-    peer.on('disconnected', () => { setTimeout(() => { if (!currentPeer.destroyed && peer === currentPeer) currentPeer.reconnect(); }, 1500); });
-    peer.on('error', () => { if (peer !== currentPeer || mode !== 'guest') return; setError(view ? 'game-error' : 'lobby-error','Reconnecting…'); scheduleGuestReconnect(); });
+    peer.on('disconnected', () => { setTimeout(() => { if (!superseded && !currentPeer.destroyed && peer === currentPeer) currentPeer.reconnect(); }, 1500); });
+    peer.on('error', () => { if (peer !== currentPeer || mode !== 'guest' || superseded) return; setError(view ? 'game-error' : 'lobby-error','Reconnecting…'); scheduleGuestReconnect(); });
   }
   function showLobby() {
     generation++;
