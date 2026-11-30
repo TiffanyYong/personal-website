@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bridge table · Tiffany Yong</title>
+  <meta name="description" content="Play contract bridge with a partner on two phones against open source bots.">
+  <link rel="icon" href="../favicons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script defer src="./game.js"></script>
+</head>
+<body>
+  <header class="site-header"><a href="../" class="home">Tiffany Yong</a><span>Bridge table</span></header>
+  <main>
+    <section class="intro" id="lobby">
+      <p class="eyebrow">A table for two</p>
+      <h1>Bridge, together.</h1>
+      <p>Play as North and South on separate phones. East and West are computer players. One person creates a table and sends the invite link to their partner.</p>
+      <div class="lobby-actions"><button id="create" class="primary">Create table</button><button id="solo">Practice solo</button></div>
+      <div id="invite" class="invite" hidden><label for="invite-link">Partner’s invite link</label><div class="copy-row"><input id="invite-link" readonly><button id="copy">Copy</button></div><p id="connection-status" role="status">Waiting for your partner to join…</p></div>
+      <p id="lobby-error" class="error" role="alert" hidden></p>
+      <p class="note">Keep both tabs open while playing. Connection uses PeerJS WebRTC and its public signaling service; restrictive networks may block direct connections.</p>
+    </section>
+
+    <section id="game" hidden>
+      <div class="game-top"><div><p class="eyebrow">North–South versus East–West</p><h1>At the table</h1></div><button id="new-deal">New deal</button></div>
+      <div class="score-strip"><span id="seat-label"></span><span id="board-label"></span><span id="contract-label"></span><span id="tricks-label"></span></div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div class="layout">
+        <div class="table" aria-label="Bridge table">
+          <div class="hand north" id="hand-n"></div>
+          <div class="hand west" id="hand-w"></div>
+          <div class="felt"><div class="felt-label">N · S</div><div class="trick" id="trick"></div></div>
+          <div class="hand east" id="hand-e"></div>
+          <div class="hand south" id="hand-s"></div>
+        </div>
+        <aside class="sidebar"><section class="panel"><h2>Auction</h2><div id="auction" class="auction"></div><div id="bidding" hidden><div class="bid-grid" id="bid-grid"></div><div class="call-row"><button data-call="pass">Pass</button><button data-call="double" id="double">Double</button><button data-call="redouble" id="redouble">Redouble</button></div></div></section><section class="panel"><h2>Board</h2><div id="result"></div><p class="small">North and South each bid and play their own cards. When your side declares, the declarer also plays dummy’s cards.</p></section></aside>
+      </div>
+      <p id="game-error" class="error" role="alert" hidden></p>
+    </section>
+  </main>
+  <footer>Computer play is a beginner bot inspired by the MIT licensed <a href="https://github.com/kduffie/bridge-engine">bridge-engine</a>. <a href="./README.md">How this table works</a>.</footer>
+</body>
+</html>
