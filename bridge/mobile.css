@@ -1,63 +1,73 @@
 /* Phone table layout. These sizes and positions are independent of the desktop table. */
-main { padding: .25rem .4rem .35rem; }
+body, button, a { touch-action: manipulation; }
+main { padding: .25rem .75rem .4rem; }
 .intro { margin-top: 2.5rem; }
 .site-header { height: 54px; padding: .3rem .5rem; }
 .home img { width: auto; height: 38px; max-width: 50vw; }
 .header-controls { gap: .2rem; }
 .header-controls button { min-height: 34px; padding: .25rem .4rem; font-size: .78rem; }
 #back { min-width: 30px; font-size: 1.35rem; }
-#auction-toggle { min-width: 30px; }
-.score-strip { min-height: 44px; margin: .2rem 0 .3rem; }
+.score-strip { min-height: 44px; margin: .2rem 0 .3rem; border-top: 0; }
 .trick-counts { gap: .7rem; }
 .trick-counts > div { gap: .2rem; }
 .trick-counts span { font-size: .75rem; }
 .trick-counts strong, #contract-label { font-size: 1.35rem; }
 .layout { grid-template-columns: 1fr; }
 #phone-game-error { display: block; flex: none; margin: 0 0 .25rem; padding: .35rem .5rem; border-radius: 6px; background: #fff1ee; text-align: right; font-size: .8rem; font-weight: 700; }
-#auction-toggle { display: inline-flex; }
-.auction-text { display: none; }
-.auction-symbol { display: inline; }
-.table { grid-template-columns: minmax(65px, 1fr) minmax(0, 2fr) minmax(65px, 1fr); grid-template-rows: minmax(118px, 27%) minmax(0, 1fr) minmax(118px, 27%); height: 100%; padding: .35rem; }
+.table { grid-template-columns: minmax(65px, 1fr) minmax(0, 2fr) minmax(65px, 1fr); grid-template-rows: minmax(150px, 28%) minmax(0, 1fr) minmax(150px, 28%); height: 100%; padding: .35rem; }
+#game[data-phase="play"]:has(.hand.west.dummy) .table { grid-template-columns: minmax(125px, 40%) minmax(0, 1fr) 65px; }
+#game[data-phase="play"]:has(.hand.east.dummy) .table { grid-template-columns: 65px minmax(0, 1fr) minmax(125px, 40%); }
+#game[data-phase="done"] .table { grid-template-columns: minmax(100px, 34%) minmax(0, 1fr) minmax(100px, 34%); }
 .hand.north, .hand.south { width: 100%; }
 .hand-title { font-size: .82rem; padding: .2rem .45rem; min-width: 65px; }
 .hand.north .hand-title { top: 90px; }
-.hand.south .hand-title { bottom: 94px; }
+.hand.south .hand-title { bottom: 86px; }
 .hand.north.dummy .hand-title { top: auto; bottom: 0; }
 .hand.south.dummy .hand-title { top: 0; bottom: auto; }
 .cards { min-height: 80px; }
-.card { flex-basis: 50px; width: 50px; height: 74px; padding: 6px 3px; border-radius: 5px; }
-.card-rank { font-size: 1.24rem; }
+.card { flex-basis: 50px; width: 50px; height: 74px; padding: 6px 2px; border-radius: 5px; }
+.card-rank { font-size: clamp(1rem, 4.8vw, 1.2rem); }
 .card-suit { font-size: 1.05rem; }
-.card + .card { margin-left: -27px; }
+.card + .card { margin-left: calc(clamp(18px, calc((100vw - 110px) / 12), 24px) - 50px); }
+.card.unplayable { opacity: .78; filter: saturate(.7); }
 .back { width: 50px; height: 72px; }
 .hand.west .cards, .hand.east .cards { height: calc(100% - 25px); }
 .hand.west .card, .hand.east .card { flex-basis: 52px; width: 45px; height: 52px; padding: 4px 2px; }
 .hand.west .card + .card, .hand.east .card + .card { margin-top: -36px; }
 .hand.west .back, .hand.east .back { width: 45px; height: 60px; }
-.dummy .cards { grid-template-columns: repeat(4, 42px); gap: 3px; }
-.dummy .card { width: 42px; height: 46px; padding: 4px 2px; }
-.dummy .card-rank { font-size: .93rem; }
+.dummy .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 320px); gap: 3px; margin: auto; }
+.hand.north.dummy .cards { bottom: 24px; }
+.hand.south.dummy .cards { top: 24px; }
+.dummy .suit-stack { display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.hand.north.dummy .suit-stack { justify-content: flex-end; }
+.dummy .card { position: relative; left: auto; min-width: 0; min-height: 0; width: 100%; height: clamp(17px, 2.4vh, 23px); flex: 0 0 clamp(17px, 2.4vh, 23px); margin: 0; padding: 0 3px; flex-direction: row; align-items: center; gap: 2px; transform: none; }
+.dummy .card-rank { font-size: clamp(.8rem, 2.1vh, 1rem); }
 .dummy .card-suit { font-size: .8rem; }
-.hand.west.dummy .cards, .hand.east.dummy .cards { height: calc(100% - 24px); }
-.hand.west.dummy .card, .hand.east.dummy .card { width: 42px; height: 40px; }
+.hand.west.dummy .cards, .hand.east.dummy .cards { width: 100%; height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.hand.west.dummy .hand-title, .hand.east.dummy .hand-title { bottom: -18px; }
+.hand.west.dummy .suit-stack, .hand.east.dummy .suit-stack { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: flex-start; gap: 1px; overflow-y: auto; }
+.hand.west.dummy .suit-stack, .hand.east.dummy .suit-stack { scrollbar-width: none; }
+.hand.west.dummy .suit-stack::-webkit-scrollbar, .hand.east.dummy .suit-stack::-webkit-scrollbar { display: none; }
+.hand.west.dummy .card, .hand.east.dummy .card { width: 32px; height: 18px; flex: 0 0 32px; margin: 0; padding: 0 2px; gap: 0; }
+.hand.west.dummy .card-rank, .hand.east.dummy .card-rank { font-size: .84rem; }
+.hand.west.dummy .card-suit, .hand.east.dummy .card-suit { font-size: .7rem; }
 .played { width: 45px; height: 60px; }
-.sidebar { position: absolute; z-index: 10; top: calc(27% - 22px); left: 50%; width: min(300px, 88%); max-height: calc(46% - 65px); transform: translateX(-50%); display: block; overflow: hidden; }
+.sidebar { position: absolute; z-index: 10; top: .3rem; bottom: calc(28% + .5rem); left: 50%; width: min(310px, 88%); max-height: none; transform: translateX(-50%); display: block; overflow: hidden; }
+.sidebar .panel:first-child { display: flex; flex-direction: column; height: 100%; }
 .sidebar .panel + .panel { display: none; }
-#game[data-phase="play"] .sidebar:not(.open), #game[data-phase="done"] .sidebar:not(.open) { display: none; }
-#game[data-phase="done"] .sidebar.open .panel:first-child { display: none; }
-#game[data-phase="done"] .sidebar.open .panel + .panel { display: block; }
+#game[data-phase="play"] .sidebar, #game[data-phase="done"] .sidebar { display: none; }
+#compact-result { display: block; margin: .1rem 0 .35rem; font-size: .8rem; line-height: 1.2; }
 .sidebar .panel { padding: .5rem; }
 .sidebar h2 { margin-bottom: .3rem; font-size: 1rem; }
-.auction { margin-bottom: .3rem; }
+.auction { min-height: 0; flex: 1; align-content: start; margin-bottom: .3rem; overflow-y: auto; }
+.sidebar #bidding { flex: none; }
 .auction > * { padding: .1rem; font-size: .78rem; }
 .bid-grid button { min-height: 36px; padding: .1rem; font-size: .82rem; }
 .call-row button { min-height: 32px; font-size: .75rem; }
 .chat-panel { display: none; }
 @media (max-height: 650px) {
-  .table { grid-template-rows: minmax(112px, 29%) minmax(0, 1fr) minmax(112px, 29%); }
-  .sidebar { top: calc(29% - 20px); max-height: calc(42% - 40px); }
-  #auction { display: none; }
-  .auction-last { display: inline; font-size: .83rem; font-weight: 400; }
+  .table { grid-template-rows: minmax(148px, 33%) minmax(0, 1fr) minmax(148px, 33%); }
+  .sidebar { bottom: calc(33% + .5rem); }
   .bid-grid button { min-height: 30px; }
   .call-row button { min-height: 28px; }
   .played { width: 38px; height: 50px; }
@@ -65,6 +75,9 @@ main { padding: .25rem .4rem .35rem; }
 @media (max-width: 365px) {
   .home img { height: 33px; max-width: 46vw; }
   .card { flex-basis: 46px; width: 46px; height: 70px; }
-  .card + .card { margin-left: -27px; }
+  .card + .card { margin-left: calc(clamp(18px, calc((100vw - 110px) / 12), 24px) - 46px); }
   .trick-counts span { font-size: .7rem; }
+  .hand.west.dummy .card, .hand.east.dummy .card { width: 26px; height: 16px; flex-basis: 26px; padding: 0 1px; }
+  .hand.west.dummy .card-rank, .hand.east.dummy .card-rank { font-size: .72rem; }
+  .hand.west.dummy .card-suit, .hand.east.dummy .card-suit { font-size: .62rem; }
 }

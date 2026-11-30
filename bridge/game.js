@@ -11,7 +11,7 @@
   const room = params.get('room');
   let mode = room ? 'guest' : 'lobby';
   let peer = null, connection = null, game = null, view = null;
-  let generation = 0, pending = false, boardNumber = 0, hostId = null, reconnectTimer = null, auctionOpen = false, selectedLevel = null;
+  let generation = 0, pending = false, boardNumber = 0, hostId = null, reconnectTimer = null, selectedLevel = null;
   const HOST_KEY = 'bridge-host-v1';
   const guestKey = id => `bridge-guest-v1:${id}`;
   function stored(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
@@ -96,14 +96,13 @@
     const bid = lastBid(game.auction);
     const consecutive = [...game.auction].reverse().findIndex(x => x.type !== 'pass');
     if ((!bid && game.auction.length === 4 && consecutive === -1) || (bid && consecutive >= 3)) {
-      if (!bid) { game.phase = 'done'; game.result = 'Passed out. No score.'; auctionOpen = false; }
+      if (!bid) { game.phase = 'done'; game.result = 'Passed out. No score.'; }
       else {
         const first = game.auction.find(x => x.type === 'bid' && x.strain === bid.strain && side(x.seat) === side(bid.seat));
         game.declarer = first.seat;
         game.dummy = partner(first.seat);
         game.contract = {...bid, doubled:lastNonPass(game.auction)?.type === 'double' ? 2 : lastNonPass(game.auction)?.type === 'redouble' ? 4 : 1};
         game.phase = 'play';
-        auctionOpen = false;
         game.turn = next(game.declarer);
       }
     } else game.turn = next(game.turn);
@@ -149,7 +148,6 @@
     pending = false;
     if (game.completed.length === 13) {
       game.phase = 'done';
-      auctionOpen = false;
       const won = game.tricks[side(game.declarer)];
       const points = duplicateScore(game.contract, won, game.vulnerable[side(game.declarer)]);
       game.result = `${names[game.declarer]} ${bidText(game.contract)}${game.contract.doubled === 2 ? ' doubled' : game.contract.doubled === 4 ? ' redoubled' : ''}: ${won} tricks (${won >= game.contract.level + 6 ? 'made' : 'down'}). ${points >= 0 ? '+' : ''}${side(game.declarer) === 0 ? points : -points} for North–South.`;
@@ -231,7 +229,10 @@
       return {...g, hands};
     }
     const visible = new Set([recipient]);
-    if (g.phase !== 'auction' && g.trick.length + g.completed.length > 0) visible.add(g.dummy);
+    if (g.phase !== 'auction' && g.trick.length + g.completed.length > 0) {
+      visible.add(g.dummy);
+      if (recipient === g.dummy) visible.add(g.declarer);
+    }
     return {...g, hands:Object.fromEntries(seats.map(seat => [seat, visible.has(seat) ? g.hands[seat] : Array(g.hands[seat].length).fill(null)]))};
   }
   function sync() {
@@ -249,7 +250,8 @@
     const known = g.hands[seat].some(card => card !== null);
     const order = suitOrder(g.contract?.strain);
     const cards = known ? sorted(g.hands[seat], order) : g.hands[seat];
-    const dummy = known && (g.phase === 'done' || (seat === g.dummy && g.phase === 'play' && (g.trick.length > 0 || g.completed.length > 0)));
+    const botSeat = mode === 'solo' ? seat !== 'S' : seat === 'E' || seat === 'W';
+    const dummy = known && (g.phase === 'done' || (botSeat && seat === g.dummy && g.phase === 'play' && (g.trick.length > 0 || g.completed.length > 0)));
     const legal = canPlay ? new Set(legalCards(g, seat)) : null;
     el.classList.toggle('active', g.turn === seat && g.phase !== 'done');
     el.classList.toggle('dummy', dummy);
@@ -262,8 +264,9 @@
       const rank = document.createElement('span'); rank.className = 'card-rank'; rank.textContent = cardText(card).slice(0, -1);
       const suit = document.createElement('span'); suit.className = 'card-suit'; suit.textContent = suits[cardSuit(card)];
       button.append(rank, suit);
-      button.style.setProperty('--tilt', `${(i - (cards.length - 1) / 2) * 1.1}deg`);
-      button.style.setProperty('--drop', `${Math.abs(i - (cards.length - 1) / 2) * 1.5}px`);
+      const fan = matchMedia('(max-width: 550px)').matches;
+      button.style.setProperty('--tilt', `${(i - (cards.length - 1) / 2) * (fan ? 1.5 : 1.1)}deg`);
+      button.style.setProperty('--drop', `${Math.abs(i - (cards.length - 1) / 2) * (fan ? 2.4 : 1.5)}px`);
       const playable = legal?.has(card) || false;
       button.disabled = !playable;
       if (playable) button.classList.add('playable');
@@ -284,13 +287,16 @@
           continue;
         }
         const vertical = seat === 'N' || seat === 'S';
-        const cardSize = vertical ? (matchMedia('(max-width: 550px)').matches ? 46 : 58) : (matchMedia('(max-width: 550px)').matches ? 42 : 48);
+        const phone = matchMedia('(max-width: 550px)').matches;
+        const cardSize = vertical ? 58 : 48;
         const available = vertical ? stack.clientHeight : stack.clientWidth;
         const step = group.length > 1 ? Math.max(4, ((available || cardSize + 48) - cardSize) / (group.length - 1)) : 0;
         group.forEach((card, i) => {
           const button = cardButton(card, i);
-          if (vertical) button.style.top = `${i * step}px`;
-          else button.style.left = `${i * step}px`;
+          if (!phone) {
+            if (vertical) button.style.top = `${i * step}px`;
+            else button.style.left = `${i * step}px`;
+          }
           stack.append(button);
         });
       }
@@ -310,12 +316,11 @@
   }
   function renderAuction(g, localSeat) {
     const el = $('auction'); el.replaceChildren();
-    const recent = lastNonPass(g.auction);
-    $('auction-last').textContent = recent ? `· ${bidText(recent)} ${recent.seat}` : '';
     for (const seat of seats) { const cell = document.createElement('div'); cell.className='heading'; cell.textContent=seat; el.append(cell); }
-    const visible = g.auction.slice(matchMedia('(max-width: 550px)').matches ? -8 : -16);
+    const visible = matchMedia('(max-width: 550px)').matches ? g.auction : g.auction.slice(-16);
     for (let i=0; i < index(visible[0]?.seat || g.dealer); i++) el.append(document.createElement('div'));
     for (const call of visible) { const cell = document.createElement('div'); cell.textContent = bidText(call); if (call.seat === localSeat) cell.className='my-call'; el.append(cell); }
+    el.scrollTop = el.scrollHeight;
     const yourTurn = g.phase === 'auction' && g.turn === localSeat && !pending && (mode !== 'guest' || connection?.open);
     $('bidding').hidden = !yourTurn;
     if (!yourTurn) return;
@@ -345,10 +350,8 @@
     const g = view; if (!g) return;
     showGame();
     $('game').setAttribute('data-phase', g.phase);
-    $('sidebar').classList.toggle('open', auctionOpen);
-    const panelName = g.phase === 'done' ? 'Score' : 'Auction';
-    $('auction-toggle-text').textContent = panelName;
-    $('auction-toggle').setAttribute('aria-label', panelName);
+    $('compact-result').textContent = g.result || '';
+    $('compact-result').hidden = g.phase !== 'done';
     $('chat-panel').hidden = mode === 'solo';
     const localSeat = mode === 'guest' ? 'N' : 'S';
     $('contract-label').textContent = g.contract ? `${bidText(g.contract)}${g.contract.doubled === 2 ? ' X' : g.contract.doubled === 4 ? ' XX' : ''} by ${g.declarer}` : 'Auction';
@@ -423,7 +426,7 @@
   function createTable(savedId = null, restoredGame = null) {
     if (!window.Peer) { setError('lobby-error','Connection library did not load. Check your internet connection and retry.'); return; }
     mode = 'host';
-    game = null; view = null; boardNumber = 0; hostId = null; generation++; auctionOpen = false;
+    game = null; view = null; boardNumber = 0; hostId = null; generation++;
     $('create').disabled = true; $('solo').disabled = true;
     peer = savedId ? new Peer(savedId) : new Peer();
     const currentPeer = peer;
@@ -451,7 +454,7 @@
   }
   function joinTable(id) {
     if (!window.Peer) { setError('lobby-error','Connection library did not load. Check your internet connection and reload.'); return; }
-    mode = 'guest'; auctionOpen = false;
+    mode = 'guest';
     $('create').hidden=true; $('solo').hidden=true;
     $('lobby').querySelector('h1').textContent='Joining your partner…';
     const previous = stored(guestKey(id));
@@ -467,7 +470,7 @@
     mode = 'lobby';
     const oldConnection = connection; connection = null; oldConnection?.close();
     const oldPeer = peer; peer = null; oldPeer?.destroy();
-    game = null; view = null; pending = false; auctionOpen = false;
+    game = null; view = null; pending = false;
     $('game').hidden = true; $('lobby').hidden = false; $('invite').hidden = true; $('header-controls').hidden = true;
     $('create').disabled = false; $('create').hidden = false;
     $('solo').disabled = false; $('solo').hidden = false;
@@ -479,7 +482,6 @@
   $('solo').onclick = () => { mode='solo'; game=null; boardNumber=0; generation++; newBoard(); };
   $('resume').onclick = () => { if (room) joinTable(room); else { const previous=stored(HOST_KEY); if (previous?.roomId) createTable(previous.roomId, previous.game); } };
   $('back').onclick = showLobby;
-  $('auction-toggle').onclick = () => { auctionOpen = !auctionOpen; if (view) render(); };
   $('chat-form').onsubmit = event => { event.preventDefault(); const input=$('chat-input'); const message=input.value.trim(); if (message) { act({type:'chat',text:message}); input.value=''; } };
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('invite-link').value); $('copy').textContent='Copied'; } catch { $('invite-link').select(); document.execCommand('copy'); $('copy').textContent='Copied'; } };
   $('new-deal').onclick = () => act({type:'new'});

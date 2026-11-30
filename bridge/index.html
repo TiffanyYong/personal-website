@@ -12,7 +12,7 @@
   <script defer src="./game.js"></script>
 </head>
 <body>
-  <header class="site-header"><a href="../" class="home"><img src="../images/logo-v2.svg" alt="Tiffany Yong"></a><div id="header-controls" class="header-controls" hidden><button id="back" aria-label="Back to game modes">←</button><button id="auction-toggle" aria-label="Auction"><span id="auction-toggle-text" class="auction-text">Auction</span><span class="auction-symbol" aria-hidden="true">♣</span></button><button id="new-deal">New deal</button></div></header>
+  <header class="site-header"><a href="../" class="home"><img src="../images/logo-v2.svg" alt="Tiffany Yong"></a><div id="header-controls" class="header-controls" hidden><button id="back" aria-label="Back to game modes">←</button><button id="new-deal">New deal</button></div></header>
   <main>
     <section class="intro" id="lobby">
       <h1>Bridge</h1>
@@ -23,6 +23,7 @@
 
     <section id="game" hidden>
       <div class="score-strip"><span id="contract-label"></span><div class="trick-counts"><div><span>N–S tricks</span><strong id="ns-tricks">0</strong></div><div><span>E–W tricks</span><strong id="ew-tricks">0</strong></div></div></div>
+      <p id="compact-result" hidden></p>
       <p id="phone-game-error" class="error" role="alert" hidden></p>
       <p id="status" class="sr-only" role="status" aria-live="polite"></p>
       <div class="layout">
@@ -33,7 +34,7 @@
           <div class="hand east" id="hand-e"></div>
           <div class="hand south" id="hand-s"></div>
         </div>
-        <aside class="sidebar" id="sidebar"><section class="panel"><h2>Auction <span id="auction-last" class="auction-last"></span></h2><div id="auction" class="auction"></div><div id="bidding" hidden><div class="bid-grid" id="bid-grid"></div><div class="call-row"><button data-call="pass">Pass</button><button data-call="double" id="double">Double</button><button data-call="redouble" id="redouble">Redouble</button></div></div></section><section class="panel"><h2>Score</h2><div id="result"></div></section></aside>
+        <aside class="sidebar" id="sidebar"><section class="panel"><h2>Auction</h2><div id="auction" class="auction"></div><div id="bidding" hidden><div class="bid-grid" id="bid-grid"></div><div class="call-row"><button data-call="pass">Pass</button><button data-call="double" id="double">Double</button><button data-call="redouble" id="redouble">Redouble</button></div></div></section><section class="panel"><h2>Score</h2><div id="result"></div></section></aside>
         <div class="chat-panel" id="chat-panel"><div class="chat-heading"><strong>Chat</strong></div><p id="game-error" class="error" role="alert" hidden></p><div id="chat-messages" class="chat-messages"></div><form id="chat-form"><input id="chat-input" maxlength="300" autocomplete="off" aria-label="Message your partner" placeholder="Message"><button type="submit">Send</button></form></div>
       </div>
     </section>

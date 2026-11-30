@@ -34,8 +34,6 @@ h2 { font-size: 1.2rem; margin: 0 0 .8rem; }
 .error { color: #9a2020; }
 .header-controls { display: flex; align-items: center; gap: .4rem; }
 #back { min-width: 42px; min-height: 42px; padding: 0; border: 0; background: transparent; font-size: 1.6rem; line-height: 1; }
-#auction-toggle { display: none; }
-.auction-symbol { display: none; }
 .score-strip { justify-content: space-between; flex: none; margin: .25rem 0 .45rem; padding: .35rem 0; border-top: 1px solid #d7e0e5; border-bottom: 1px solid #d7e0e5; }
 #contract-label { font-size: 2rem; line-height: 1; font-weight: 700; }
 .trick-counts { display: flex; gap: 1.5rem; }
@@ -117,7 +115,6 @@ h2 { font-size: 1.2rem; margin: 0 0 .8rem; }
 .auction > * { padding: .2rem .1rem; font-size: .88rem; }
 .auction .heading { font-weight: 700; border-bottom: 1px solid #d7e0e5; }
 .auction .my-call { background: #e8f2f5; border-radius: 4px; }
-.auction-last { display: none; }
 .bid-grid { display: grid; gap: 4px; }
 .bid-levels, .bid-strains { display: grid; gap: 3px; }
 .bid-levels { grid-template-columns: repeat(7, 1fr); }
@@ -134,20 +131,16 @@ h2 { font-size: 1.2rem; margin: 0 0 .8rem; }
 .chat-messages p.mine { background: #d9efed; }
 #game-error { margin: .25rem 0; font-size: .85rem; font-weight: 700; }
 #phone-game-error { display: none; }
+#compact-result { display: none; }
 #chat-form { display: flex; gap: .35rem; }
 #chat-form input { width: 100%; min-width: 0; padding: .55rem; border: 1px solid #adc4c9; border-radius: 6px; }
 #chat-form button { min-height: 40px; padding: .4rem .55rem; }
 @media (min-width: 551px) and (max-width: 820px) {
   .layout { grid-template-columns: 1fr; }
-  #auction-toggle { display: inline-flex; }
-  .auction-text { display: none; }
-  .auction-symbol { display: inline; }
   .sidebar { position: absolute; z-index: 10; top: 21%; left: 50%; width: min(310px, 90%); max-height: 58%; transform: translateX(-50%); display: block; overflow: hidden; }
   .sidebar .panel + .panel { display: none; }
-  #game[data-phase="play"] .sidebar:not(.open) { display: none; }
-  #game[data-phase="done"] .sidebar:not(.open) { display: none; }
-  #game[data-phase="done"] .sidebar.open .panel:first-child { display: none; }
-  #game[data-phase="done"] .sidebar.open .panel + .panel { display: block; }
+  #game[data-phase="play"] .sidebar, #game[data-phase="done"] .sidebar { display: none; }
+  #compact-result { display: block; flex: none; margin: .25rem 0; font-weight: 700; }
   .chat-panel { right: .35rem; bottom: calc(24% + .35rem); width: min(180px, 48vw); height: 120px; padding: .4rem; }
   .chat-heading, #chat-form, #game-error { font-size: .8rem; }
   #chat-form button { font-size: .75rem; min-height: 32px; }
