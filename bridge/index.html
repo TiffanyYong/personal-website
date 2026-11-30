@@ -7,11 +7,12 @@
   <meta name="description" content="Play contract bridge with a partner on two phones against open source bots.">
   <link rel="icon" href="../favicons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./mobile.css" media="(max-width: 550px)">
   <script defer src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script defer src="./game.js"></script>
 </head>
 <body>
-  <header class="site-header"><a href="../" class="home"><img src="../images/logo-v2.svg" alt="Tiffany Yong"></a><span>Bridge table</span></header>
+  <header class="site-header"><a href="../" class="home"><img src="../images/logo-v2.svg" alt="Tiffany Yong"></a><div id="header-controls" class="header-controls" hidden><button id="back" aria-label="Back to game modes">←</button><button id="auction-toggle" aria-label="Auction"><span id="auction-toggle-text" class="auction-text">Auction</span><span class="auction-symbol" aria-hidden="true">♣</span></button><button id="new-deal">New deal</button></div></header>
   <main>
     <section class="intro" id="lobby">
       <h1>Bridge</h1>
@@ -21,7 +22,6 @@
     </section>
 
     <section id="game" hidden>
-      <div class="game-top"><button id="back" aria-label="Back to game modes">Back</button><div class="game-actions"><button id="auction-toggle">Auction</button><button id="chat-toggle" aria-label="Open partner chat">Chat</button><button id="new-deal">New deal</button></div></div>
       <div class="score-strip"><span id="contract-label"></span><div class="trick-counts"><div><span>N–S tricks</span><strong id="ns-tricks">0</strong></div><div><span>E–W tricks</span><strong id="ew-tricks">0</strong></div></div></div>
       <p id="status" class="sr-only" role="status" aria-live="polite"></p>
       <div class="layout">
@@ -32,10 +32,9 @@
           <div class="hand east" id="hand-e"></div>
           <div class="hand south" id="hand-s"></div>
         </div>
-        <aside class="sidebar" id="sidebar"><section class="panel"><h2>Auction</h2><div id="auction" class="auction"></div><div id="bidding" hidden><div class="bid-grid" id="bid-grid"></div><div class="call-row"><button data-call="pass">Pass</button><button data-call="double" id="double">Double</button><button data-call="redouble" id="redouble">Redouble</button></div></div></section><section class="panel"><h2>Score</h2><div id="result"></div></section></aside>
+        <aside class="sidebar" id="sidebar"><section class="panel"><h2>Auction <span id="auction-last" class="auction-last"></span></h2><div id="auction" class="auction"></div><div id="bidding" hidden><div class="bid-grid" id="bid-grid"></div><div class="call-row"><button data-call="pass">Pass</button><button data-call="double" id="double">Double</button><button data-call="redouble" id="redouble">Redouble</button></div></div></section><section class="panel"><h2>Score</h2><div id="result"></div></section></aside>
+        <div class="chat-panel" id="chat-panel"><div class="chat-heading"><strong>Chat</strong></div><p id="game-error" class="error" role="alert" hidden></p><div id="chat-messages" class="chat-messages"></div><form id="chat-form"><input id="chat-input" maxlength="300" autocomplete="off" aria-label="Message your partner" placeholder="Message"><button type="submit">Send</button></form></div>
       </div>
-      <div class="chat-panel" id="chat-panel" hidden><div class="chat-heading"><strong>Chat</strong><button id="chat-close" aria-label="Close chat">×</button></div><div id="chat-messages" class="chat-messages"></div><form id="chat-form"><input id="chat-input" maxlength="300" autocomplete="off" aria-label="Message your partner" placeholder="Message"><button type="submit">Send</button></form></div>
-      <p id="game-error" class="error" role="alert" hidden></p>
     </section>
   </main>
 </body>
