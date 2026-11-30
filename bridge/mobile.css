@@ -12,7 +12,8 @@ main { padding: .25rem .4rem .35rem; }
 .trick-counts > div { gap: .2rem; }
 .trick-counts span { font-size: .75rem; }
 .trick-counts strong, #contract-label { font-size: 1.35rem; }
-.layout { grid-template-columns: 1fr; padding-bottom: 112px; }
+.layout { grid-template-columns: 1fr; }
+#phone-game-error { display: block; flex: none; margin: 0 0 .25rem; padding: .35rem .5rem; border-radius: 6px; background: #fff1ee; text-align: right; font-size: .8rem; font-weight: 700; }
 #auction-toggle { display: inline-flex; }
 .auction-text { display: none; }
 .auction-symbol { display: inline; }
@@ -51,21 +52,15 @@ main { padding: .25rem .4rem .35rem; }
 .auction > * { padding: .1rem; font-size: .78rem; }
 .bid-grid button { min-height: 36px; padding: .1rem; font-size: .82rem; }
 .call-row button { min-height: 32px; font-size: .75rem; }
-.chat-panel { bottom: 0; right: .2rem; width: min(260px, 65vw); height: 104px; }
-.chat-heading, #chat-form, #game-error { font-size: .8rem; }
-#chat-form button { font-size: .75rem; min-height: 32px; }
-#chat-form input { font-size: .75rem; padding: .35rem; }
+.chat-panel { display: none; }
 @media (max-height: 650px) {
-  .layout { padding-bottom: 88px; }
   .table { grid-template-rows: minmax(112px, 29%) minmax(0, 1fr) minmax(112px, 29%); }
   .sidebar { top: calc(29% - 20px); max-height: calc(42% - 40px); }
   #auction { display: none; }
   .auction-last { display: inline; font-size: .83rem; font-weight: 400; }
   .bid-grid button { min-height: 30px; }
   .call-row button { min-height: 28px; }
-  .chat-panel { height: 82px; }
   .played { width: 38px; height: 50px; }
-  .chat-heading { display: none; }
 }
 @media (max-width: 365px) {
   .home img { height: 33px; max-width: 46vw; }

@@ -47,7 +47,14 @@
   const hcp = hand => hand.reduce((total, card) => total + Math.max(0, cardRank(card) - 10), 0);
   const counts = hand => [0,1,2,3].map(suit => hand.filter(card => cardSuit(card) === suit).length);
   const sorted = (hand, order) => [...hand].sort((a,b) => order.indexOf(cardSuit(a)) - order.indexOf(cardSuit(b)) || cardRank(b) - cardRank(a));
-  const setError = (id, message) => { $(id).textContent = message; $(id).hidden = !message; };
+  const setError = (id, message) => {
+    $(id).textContent = message;
+    $(id).hidden = !message;
+    if (id === 'game-error') {
+      $('phone-game-error').textContent = message;
+      $('phone-game-error').hidden = !message;
+    }
+  };
 
   function shuffledDeck() {
     const deck = Array.from({length:52}, (_, i) => i);

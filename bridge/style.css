@@ -133,6 +133,7 @@ h2 { font-size: 1.2rem; margin: 0 0 .8rem; }
 .chat-messages p { margin: 0; padding: .35rem .55rem; border-radius: 6px; background: #edf4f6; overflow-wrap: anywhere; }
 .chat-messages p.mine { background: #d9efed; }
 #game-error { margin: .25rem 0; font-size: .85rem; font-weight: 700; }
+#phone-game-error { display: none; }
 #chat-form { display: flex; gap: .35rem; }
 #chat-form input { width: 100%; min-width: 0; padding: .55rem; border: 1px solid #adc4c9; border-radius: 6px; }
 #chat-form button { min-height: 40px; padding: .4rem .55rem; }
