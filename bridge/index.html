@@ -16,6 +16,23 @@
   <main>
     <section class="intro" id="lobby">
       <h1>Bridge</h1>
+      <script>
+        (() => {
+          const params = new URLSearchParams(location.search);
+          const room = params.get('room');
+          const host = params.get('host');
+          let ownsHost = false;
+          if (host) {
+            try {
+              ownsHost = !!localStorage.getItem(`bridge-host-v2:${host}`) || JSON.parse(localStorage.getItem('bridge-host-v1'))?.roomId === host;
+            } catch { /* Storage may be unavailable. */ }
+          }
+          if (room || (host && !ownsHost)) {
+            document.documentElement.classList.add('joining-room');
+            document.querySelector('#lobby h1').textContent = 'Joining your partner…';
+          }
+        })();
+      </script>
       <div class="lobby-actions"><button id="create" class="primary">Create table</button><button id="solo">Practice solo</button></div>
       <div id="invite" class="invite" hidden><label for="invite-link">Partner’s invite link</label><div class="copy-row"><input id="invite-link" readonly><button id="copy">Copy</button></div><p id="connection-status" role="status">Waiting for your partner to join…</p></div>
       <p id="lobby-error" class="error" role="alert" hidden></p>

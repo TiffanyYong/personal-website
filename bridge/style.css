@@ -29,6 +29,7 @@ h2 { font-size: 1.2rem; margin: 0 0 .8rem; }
 .intro { width: 100%; max-width: 670px; margin: clamp(2rem, 8vh, 5rem) auto 0; }
 .lobby-actions, .copy-row, .score-strip, .call-row { display: flex; gap: .6rem; align-items: center; }
 .lobby-actions { margin: 1.5rem 0; }
+.joining-room .lobby-actions { display: none; }
 .invite { background: #edf4f6; padding: 1rem; border: 1px solid #c7d9de; border-radius: 9px; box-shadow: 0 12px 30px #132c3525; }
 .invite label { display: block; margin-bottom: .5rem; font-weight: 700; }
 .copy-row input { flex: 1; min-width: 0; padding: .7rem; border: 1px solid #a4bdc4; border-radius: 6px; }

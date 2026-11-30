@@ -8,7 +8,7 @@
   const strains = ['♣', '♦', '♥', '♠', 'NT'];
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const room = params.get('room');
+  let room = params.get('room');
   const hostRoom = params.get('host');
   let mode = room ? 'guest' : 'lobby';
   let peer = null, connection = null, game = null, view = null;
@@ -484,6 +484,7 @@
     $('create').disabled = false; $('create').hidden = false;
     $('solo').disabled = false; $('solo').hidden = false;
     $('lobby').querySelector('h1').textContent = 'Bridge';
+    document.documentElement.classList.remove('joining-room');
     history.pushState(null, '', location.pathname);
     setError('lobby-error',''); setError('game-error','');
   }
@@ -500,6 +501,6 @@
   else if (hostRoom) {
     const previous = stored(hostKey(hostRoom)) || (stored(HOST_KEY)?.roomId === hostRoom ? {game:stored(HOST_KEY).game} : null);
     if (previous && (previous.game == null || validGame(previous.game))) createTable(hostRoom, previous.game);
-    else { history.replaceState(null, '', location.pathname); setError('lobby-error','This table is not saved in this browser.'); }
+    else { room = hostRoom; joinTable(room); }
   }
 })();
